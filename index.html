@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎨 AI Generator</div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" onclick="showPage('generator')">Generator</a>
+                <a href="#" class="nav-link" onclick="showPage('gallery')">Gallery</a>
+                <a href="#" class="nav-link" onclick="showPage('history')">History</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Generator Page -->
+    <div id="generator-page" class="page active">
+        <div class="container">
+            <h1>🎨 AI Image Generator</h1>
+            <p class="subtitle">Transform your ideas into stunning images</p>
+
+            <div class="input-section">
+                <label for="prompt">Enter your image description:</label>
+                <textarea 
+                    id="prompt" 
+                    placeholder="E.g., A serene mountain landscape at sunset with a calm lake reflecting the sky..."
+                ></textarea>
+                <div class="prompt-suggestions">
+                    <span class="suggestion-label">Quick prompts:</span>
+                    <button class="suggestion-btn" onclick="usePrompt('A futuristic cyberpunk city at night with neon lights')">🌃 Cyberpunk City</button>
+                    <button class="suggestion-btn" onclick="usePrompt('A magical forest with glowing mushrooms and fireflies')">🌲 Magical Forest</button>
+                    <button class="suggestion-btn" onclick="usePrompt('A cute robot playing with a kitten in a cozy room')">🤖 Robot & Kitten</button>
+                    <button class="suggestion-btn" onclick="usePrompt('An astronaut floating in space surrounded by colorful nebulas')">🚀 Space Explorer</button>
+                </div>
+            </div>
+
+            <div class="advanced-options">
+                <button class="toggle-advanced" onclick="toggleAdvanced()">
+                    ⚙️ Advanced Options <span id="toggle-icon">▼</span>
+                </button>
+                <div class="advanced-content" id="advanced-content">
+                    <div class="options-grid">
+                        <div class="option-group">
+                            <label for="size">Image Size:</label>
+                            <select id="size">
+                                <option value="512x512">Square 512x512</option>
+                                <option value="768x768">Square 768x768</option>
+                                <option value="1024x1024" selected>Square 1024x1024</option>
+                                <option value="1024x768">Landscape 1024x768</option>
+                                <option value="768x1024">Portrait 768x1024</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label for="style">Art Style:</label>
+                            <select id="style">
+                                <option value="">Default</option>
+                                <option value="photorealistic">Photorealistic</option>
+                                <option value="oil painting">Oil Painting</option>
+                                <option value="watercolor">Watercolor</option>
+                                <option value="anime">Anime</option>
+                                <option value="digital art">Digital Art</option>
+                                <option value="3d render">3D Render</option>
+                                <option value="sketch">Pencil Sketch</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label for="mood">Mood/Lighting:</label>
+                            <select id="mood">
+                                <option value="">Default</option>
+                                <option value="dramatic lighting">Dramatic</option>
+                                <option value="soft lighting">Soft</option>
+                                <option value="golden hour">Golden Hour</option>
+                                <option value="neon lights">Neon</option>
+                                <option value="dark moody">Dark & Moody</option>
+                                <option value="bright cheerful">Bright & Cheerful</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label for="quality">Quality Boost:</label>
+                            <select id="quality">
+                                <option value="">Standard</option>
+                                <option value="highly detailed">Highly Detailed</option>
+                                <option value="8k ultra hd">8K Ultra HD</option>
+                                <option value="professional photography">Pro Photography</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="negative-prompt-section">
+                        <label for="negative-prompt">Negative Prompt (what to avoid):</label>
+                        <input type="text" id="negative-prompt" placeholder="E.g., blurry, low quality, distorted">
+                    </div>
+                </div>
+            </div>
+
+            <div class="batch-options">
+                <label for="batch-count">Generate Multiple Images:</label>
+                <div class="batch-control">
+                    <input type="range" id="batch-count" min="1" max="4" value="1" oninput="updateBatchLabel()">
+                    <span id="batch-label">1 image</span>
+                </div>
+            </div>
+
+            <button class="generate-btn" onclick="generateImage()">
+                🎨 Generate Image
+            </button>
+
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Creating your masterpiece... <span id="progress-text"></span></p>
+            </div>
+
+            <div class="error"></div>
+
+            <div class="result-section">
+                <div class="results-grid" id="results-grid"></div>
+                <div class="batch-actions" id="batch-actions">
+                    <button class="batch-btn" onclick="downloadAllImages()">📥 Download All</button>
+                    <button class="batch-btn" onclick="saveAllToGallery()">💾 Save All to Gallery</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Page -->
+    <div id="gallery-page" class="page">
+        <div class="container gallery-container">
+            <h1>🖼️ Your Gallery</h1>
+            <p class="subtitle">All your generated images in one place</p>
+
+            <div class="gallery-controls">
+                <div class="gallery-filters">
+                    <input type="text" id="search-gallery" placeholder="🔍 Search prompts..." oninput="filterGallery()">
+                    <select id="sort-gallery" onchange="updateGalleryDisplay()">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+                <div class="gallery-info">
+                    <span class="gallery-count">0 images</span>
+                    <button class="clear-all-btn" onclick="clearGallery()">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div class="gallery-grid" id="gallery-grid">
+                <div class="empty-gallery">
+                    <p>📭 No images yet</p>
+                    <p class="empty-text">Generate and save images to see them here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Page -->
+    <div id="history-page" class="page">
+        <div class="container">
+            <h1>📜 Generation History</h1>
+            <p class="subtitle">View all your previous prompts and regenerate images</p>
+
+            <div class="history-controls">
+                <span class="history-count">0 prompts</span>
+                <button class="clear-all-btn" onclick="clearHistory()">🗑️ Clear History</button>
+            </div>
+
+            <div class="history-list" id="history-list">
+                <div class="empty-history">
+                    <p>📝 No history yet</p>
+                    <p class="empty-text">Your generation history will appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <img id="modal-image" src="" alt="Full size image">
+            <div class="modal-info">
+                <p id="modal-prompt"></p>
+                <div class="modal-actions">
+                    <button class="modal-btn download" onclick="downloadModalImage()">📥 Download</button>
+                    <button class="modal-btn regenerate" onclick="regenerateFromModal()">🔄 Regenerate</button>
+                    <button class="modal-btn delete" onclick="deleteModalImage()">🗑️ Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
